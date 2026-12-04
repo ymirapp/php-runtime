@@ -31,6 +31,7 @@ function probe_identity(): array
         'memory_limit' => ini_get('memory_limit'),
         'opcache_file_cache' => ini_get('opcache.file_cache'),
         'opcache_file_cache_only' => ini_get('opcache.file_cache_only'),
+        'output_buffering' => ini_get('output_buffering'),
         'pid' => getmypid(),
         'php_version_id' => PHP_VERSION_ID,
         'post_max_size' => ini_get('post_max_size'),
