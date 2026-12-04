@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.4](https://github.com/ymirapp/php-runtime/compare/v1.24.3...v1.24.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* Set php-fpm output_buffering so streamed responses work ([f44a605](https://github.com/ymirapp/php-runtime/commit/f44a60504e124cae414db8d2aab0c32badbc4c74))
+
 ## [1.24.3](https://github.com/ymirapp/php-runtime/compare/v1.24.2...v1.24.3) (2026-11-25)
 
 
