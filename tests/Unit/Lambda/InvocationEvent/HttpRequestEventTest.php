@@ -23,6 +23,18 @@ class HttpRequestEventTest extends TestCase
     use FunctionMockTrait;
     use InvocationContextMockTrait;
 
+    public static function provideCloudFrontViewerAddresses(): \Iterator
+    {
+        yield 'IPv4 viewer' => ['2.0', '198.51.100.10:46532', '198.51.100.10'];
+        yield 'IPv6 viewer' => ['2.0', '2001:db8::1:46532', '2001:db8::1'];
+        yield 'bracketed IPv6 viewer' => ['2.0', '[2001:db8::1]:46532', '2001:db8::1'];
+        yield 'missing port' => ['2.0', '198.51.100.10', null];
+        yield 'non-numeric port' => ['2.0', '198.51.100.10:http', null];
+        yield 'invalid IP' => ['2.0', 'attacker.example:443', null];
+        yield 'empty value' => ['2.0', '', null];
+        yield 'payload version 1' => ['1.0', '198.51.100.10:46532', null];
+    }
+
     public static function provideForwardedHosts(): \Iterator
     {
         $domains = 'app.example.com,shop.example.net,*.example.org,site.ymirsites.com';
@@ -244,6 +256,21 @@ class HttpRequestEventTest extends TestCase
     public function testGetQueryStringWithPayloadVersion2ReturnsRawQueryStringUnchanged(): void
     {
         $this->assertSame('a.b=1&file=my%20report.pdf&foo[]=bar&flag&dup=1&dup=2', (new HttpRequestEvent($this->getInvocationContextMock(), ['rawQueryString' => 'a.b=1&file=my%20report.pdf&foo[]=bar&flag&dup=1&dup=2', 'version' => '2.0']))->getQueryString());
+    }
+
+    /**
+     * @dataProvider provideCloudFrontViewerAddresses
+     */
+    public function testGetSourceIpAndForwardedForUseValidCloudFrontViewerIpOnlyForPayloadVersion2(string $version, string $viewerAddress, ?string $viewerIp): void
+    {
+        $event = new HttpRequestEvent($this->getInvocationContextMock(), [
+            'headers' => ['CloudFront-Viewer-Address' => $viewerAddress, 'X-Forwarded-For' => '203.0.113.9'],
+            'requestContext' => ['http' => ['sourceIp' => '130.176.0.1'], 'identity' => ['sourceIp' => '130.176.0.1']],
+            'version' => $version,
+        ]);
+
+        $this->assertSame($viewerIp ?? '130.176.0.1', $event->getSourceIp());
+        $this->assertSame([$viewerIp ?? '203.0.113.9'], $event->getHeaders()['x-forwarded-for']);
     }
 
     public function testGetSourceIpDefaultValue(): void

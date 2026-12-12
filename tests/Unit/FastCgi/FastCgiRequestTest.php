@@ -55,6 +55,20 @@ class FastCgiRequestTest extends TestCase
         $this->assertSame('1', $parameters['HTTP_YMIR_HEALTH_CHECK']);
     }
 
+    public function testCreateFromInvocationEventGivesPhpCloudFrontViewerIpForFunctionUrlEvent(): void
+    {
+        $event = new HttpRequestEvent($this->getInvocationContextMock(), [
+            'headers' => ['cloudfront-viewer-address' => '198.51.100.10:46532', 'x-forwarded-for' => '203.0.113.9'],
+            'requestContext' => ['http' => ['method' => 'GET', 'sourceIp' => '130.176.0.1']],
+            'version' => '2.0',
+        ]);
+
+        $parameters = FastCgiRequest::createFromInvocationEvent($event, '/tmp/foo.php')->getParams();
+
+        $this->assertSame('198.51.100.10', $parameters['REMOTE_ADDR']);
+        $this->assertSame('198.51.100.10', $parameters['HTTP_X_FORWARDED_FOR']);
+    }
+
     public function testCreateFromInvocationEventRemovesRejectedForwardedHostHeaders(): void
     {
         $event = $this->getHttpRequestEventMock();

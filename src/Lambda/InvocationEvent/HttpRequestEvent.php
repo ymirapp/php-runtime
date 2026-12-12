@@ -103,9 +103,16 @@ class HttpRequestEvent extends AbstractEvent
             $headers['cookie'] = [implode('; ', $this->event['cookies'])];
         }
 
-        return array_filter(array_change_key_case($headers, CASE_LOWER), function ($name): bool {
+        $headers = array_filter(array_change_key_case($headers, CASE_LOWER), function ($name): bool {
             return !str_contains((string) $name, '_');
         }, ARRAY_FILTER_USE_KEY);
+        $viewerIp = $this->getViewerIp($headers);
+
+        if (null !== $viewerIp) {
+            $headers['x-forwarded-for'] = [$viewerIp];
+        }
+
+        return $headers;
     }
 
     /**
@@ -166,7 +173,7 @@ class HttpRequestEvent extends AbstractEvent
      */
     public function getSourceIp(): string
     {
-        return (string) ($this->event['requestContext']['http']['sourceIp'] ?? $this->event['requestContext']['identity']['sourceIp'] ?? '127.0.0.1');
+        return $this->getViewerIp($this->getHeaders()) ?? (string) ($this->event['requestContext']['http']['sourceIp'] ?? $this->event['requestContext']['identity']['sourceIp'] ?? '127.0.0.1');
     }
 
     /**
@@ -175,5 +182,23 @@ class HttpRequestEvent extends AbstractEvent
     public function isHealthCheck(): bool
     {
         return true === ($this->event['ymirHealthCheck'] ?? null);
+    }
+
+    /**
+     * Get the IP address of the viewer that connected to CloudFront from the given headers of a Lambda function URL request.
+     */
+    private function getViewerIp(array $headers): ?string
+    {
+        if ('2.0' !== $this->getPayloadVersion()) {
+            return null;
+        }
+
+        $viewerAddress = (string) ($headers['cloudfront-viewer-address'][0] ?? '');
+
+        if (1 !== preg_match('/^\[?(?<ip>.+?)\]?:\d+$/', $viewerAddress, $matches) || false === filter_var($matches['ip'], FILTER_VALIDATE_IP)) {
+            return null;
+        }
+
+        return $matches['ip'];
     }
 }
