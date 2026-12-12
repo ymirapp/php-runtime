@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.24.4](https://github.com/ymirapp/php-runtime/compare/v1.24.3...v1.24.4) (2026-12-12)
+
+
+### Bug Fixes
+
+* Build php 7.2 to 8.1 from sury's latest republished source revisions ([352fedc](https://github.com/ymirapp/php-runtime/commit/352fedc26da285cedec5bcdb8edbbaa9ea2f527f))
+* Build php 7.2 to 8.1 from sury's republished source revisions ([baf287a](https://github.com/ymirapp/php-runtime/commit/baf287adaa974f7f11379b10e2bad8e621fc81fd))
+* Give php the cloudfront viewer ip for function url requests ([328ddec](https://github.com/ymirapp/php-runtime/commit/328ddecf59ad42de93c29b42fcf1f9d171bb3754))
+* Set php-fpm output_buffering so streamed responses work ([f44a605](https://github.com/ymirapp/php-runtime/commit/f44a60504e124cae414db8d2aab0c32badbc4c74))
+
+
+### Dependency Changes
+
+* Upgrade imagick to 7.1.2-37 ([f3451fc](https://github.com/ymirapp/php-runtime/commit/f3451fc7970cd93b1ab7df4fad96e4007f9ad52f))
+* Upgrade sqlite to 3.55.0 ([4ba6092](https://github.com/ymirapp/php-runtime/commit/4ba60923c9d38637c410d4d0cbe56a00c3efb00a))
+
 ## [1.24.3](https://github.com/ymirapp/php-runtime/compare/v1.24.2...v1.24.3) (2026-11-25)
 
 
