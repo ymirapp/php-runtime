@@ -4,11 +4,18 @@ on:
   push:
     paths:
       - '.github/workflows/ci.yml'
+      - '.github/workflows/build-publish-tag-images.yml'
+      - '.github/workflows/publish-release.yml'
+      - 'runtime/export.py'
+      - 'runtime/release.py'
+      - 'runtime/layers.json'
+      - 'runtime/regions.json'
       - 'src/**'
       - 'tests/**'
       - 'composer.json'
       - 'composer.lock'
       - 'requirements-dev.txt'
+      - 'requirements-release.txt'
       - 'ruff.toml'
       - '.php-cs-fixer.dist.php'
       - 'phpstan.neon'
@@ -46,10 +53,12 @@ jobs:
           python-version: '3.12'
       - name: Install Python development dependencies
         run: pip install -r requirements-dev.txt
-      - name: Lint integration tests
+      - name: Lint Python scripts and tests
         run: composer tests:integration:lint
       - name: Test integration harness
         run: composer tests:integration:harness
+      - name: Test layer releases
+        run: python -B -m unittest discover -s tests/Release
   php-tests:
     name: Run tests on ${{ matrix.php-versions }}
     runs-on: ubuntu-latest

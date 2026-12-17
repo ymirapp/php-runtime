@@ -138,14 +138,20 @@ jobs:
 
           echo "[OK] Tag aliases are in sync: $CANONICAL_DIGEST"
 
-      - name: Export Layer ZIP
+      - name: Export and verify layer ZIP
+        env:
+          ARCHIVE: build/${{ steps.meta.outputs.archive_filename }}.zip
+          IMAGE: ${{ steps.meta.outputs.repo }}:${{ steps.meta.outputs.tag }}
+          PLATFORM: ${{ steps.meta.outputs.platform }}
         run: |
-          mkdir -p build
-          docker run --rm --platform ${{ steps.meta.outputs.platform }} --entrypoint "/export.sh" \
-            --env ARCHIVE_FILENAME=${{ steps.meta.outputs.archive_filename }} \
-            --volume ${{ github.workspace }}:/ymir \
-            --volume ${{ github.workspace }}/runtime/export.sh:/export.sh:ro \
-            ${{ steps.meta.outputs.repo }}:${{ steps.meta.outputs.tag }} .
+          python3 runtime/export.py "$IMAGE" "$PLATFORM" "$ARCHIVE"
+          LAYER=$(mktemp -d)
+          unzip -q "$ARCHIVE" -d "$LAYER"
+          test -x "$LAYER/bootstrap"
+          test -L "$LAYER/bin/php"
+          test -L "$LAYER/ymir/lib"
+          docker run --rm --pull=never --platform "$PLATFORM" --volume "$LAYER:/opt:ro" \
+            --entrypoint /opt/bin/php "$IMAGE" -r 'require "/opt/vendor/autoload.php"; echo PHP_VERSION, PHP_EOL;'
 
       - name: Upload Individual Layer
         uses: actions/upload-artifact@v7

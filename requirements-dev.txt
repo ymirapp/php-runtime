@@ -1,1 +1,2 @@
+-r requirements-release.txt
 ruff==0.17.2

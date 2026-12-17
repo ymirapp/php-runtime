@@ -36,6 +36,21 @@ Run tests using phpunit:
 $ vendor/bin/phpunit
 ```
 
+Run the release tests with Python 3.12 in a virtual environment. They do not require AWS credentials or Docker.
+
+```console
+$ python -m pip install -r requirements-dev.txt
+$ python -B -m unittest discover -s tests/Release
+```
+
+The `Publish release` workflow exports `/opt` from each verified Docker image with `runtime/export.py` and runs PHP from the extracted ZIP. Each release attempt uses its own temporary S3 buckets and a new `--release-dir`. The publisher records the exact versions Lambda returned or whose hashes matched the ZIPs. The workflow grants access to those versions before copying the manifests into the repository.
+
+Up to four regions publish at once. If publishing fails, active regions can finish. Check the log for temporary buckets left by failed regions. To resume, restore the original ZIPs in `build/` and rerun `publish` across all regions with a **new** release directory. It skips matching versions unless you pass `--force`. Filtered runs can publish individual layers but cannot produce release manifests.
+
+If only the permission step failed, rerun `permissions` with the **same** `--release-dir` so it uses the pinned versions. For a workflow failure, download `release-manifests-<run_id>-<run_attempt>` from the failed attempt and extract it into a new directory. Run `python runtime/release.py permissions --release-dir <directory>` from the same commit. This grants access only. It does not commit the manifests or tag the release. Retrying can add duplicate policy statements for versions that already granted access.
+
+Both commands accept an optional AWS profile. Run `python runtime/release.py publish --help` for the available options.
+
 ## Links
 
  * [Documentation][9]
