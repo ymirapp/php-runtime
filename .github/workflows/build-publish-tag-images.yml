@@ -25,6 +25,7 @@ jobs:
     
     steps:
       - name: Set up QEMU to run ARM images
+        if: matrix.arch == 'arm64'
         uses: docker/setup-qemu-action@v4
 
       - name: Set up Depot
