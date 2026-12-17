@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.24.5](https://github.com/ymirapp/php-runtime/compare/v1.24.4...v1.24.5) (2026-12-17)
+
+
+### Bug Fixes
+
+* Build php 7.2 to 8.1 from sury's latest republished source revisions ([af45628](https://github.com/ymirapp/php-runtime/commit/af4562809cf9fddd5290a7b0fb59d4e18b6c7b33))
+
+
+### Dependency Changes
+
+* Upgrade imagick to 7.1.2-38 ([18fca36](https://github.com/ymirapp/php-runtime/commit/18fca36a906dc1ac997c7db36c70a711206ea37d))
+* Upgrade PHP runtimes for December security releases ([26891f8](https://github.com/ymirapp/php-runtime/commit/26891f8c4a96473a0dcc1d3c60f3993f4029c186))
+
 ## [1.24.4](https://github.com/ymirapp/php-runtime/compare/v1.24.3...v1.24.4) (2026-12-12)
 
 
