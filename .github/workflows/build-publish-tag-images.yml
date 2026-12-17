@@ -159,3 +159,4 @@ jobs:
         with:
           name: layer-${{ steps.meta.outputs.archive_filename }}
           path: build/${{ steps.meta.outputs.archive_filename }}.zip
+          compression-level: 0
