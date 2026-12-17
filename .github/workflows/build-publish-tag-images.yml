@@ -158,21 +158,3 @@ jobs:
         with:
           name: layer-${{ steps.meta.outputs.archive_filename }}
           path: build/${{ steps.meta.outputs.archive_filename }}.zip
-
-  collect-layers:
-    name: Collect and Save Layers
-    needs: build-and-export
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download all layer artifacts
-        uses: actions/download-artifact@v7
-        with:
-          path: build
-          pattern: layer-*
-          merge-multiple: true
-
-      - name: Upload final layers artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: layers
-          path: build

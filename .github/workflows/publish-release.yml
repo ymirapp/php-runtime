@@ -81,8 +81,9 @@ jobs:
       - name: Download layers
         uses: actions/download-artifact@v7
         with:
-          name: layers
           path: build
+          pattern: layer-*
+          merge-multiple: true
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
