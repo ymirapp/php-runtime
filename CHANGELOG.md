@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.6](https://github.com/ymirapp/php-runtime/compare/v1.24.5...v1.24.6) (2026-12-18)
+
+
+### Bug Fixes
+
+* Build php 7.2 to 8.1 with sury's backports of the php 8.2.37 security fixes ([002e423](https://github.com/ymirapp/php-runtime/commit/002e42347e8bdc86aa08d20b55919b477a31f07c))
+
 ## [1.24.5](https://github.com/ymirapp/php-runtime/compare/v1.24.4...v1.24.5) (2026-12-17)
 
 
