@@ -14,17 +14,17 @@ ARG DOCKER_PLATFORM
 FROM --platform=${DOCKER_PLATFORM} debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 as php-source
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl dpkg-dev xz-utils
 COPY <<EOF /tmp/sury/SHA256SUMS
-d497137df71a77db80c7c0df95d11d5886104f9fabd73595001dc9d4f6b0c82b  php8.0_8.0.30-36+debsuryorg13.1+1.dsc
+90e154b2aa8c60d4014ecc28f12aa82f8d292d472ac2c53ebb5a589d91e0e5bf  php8.0_8.0.30-37+debsuryorg13.1+1.dsc
 216ab305737a5d392107112d618a755dc5df42058226f1670e9db90e77d777d9  php8.0_8.0.30.orig.tar.xz
 e344925525577dede041e33636c842b8a8b0b84b3e8f40535e3d25dfc8a1313a  php8.0_8.0.30.orig.tar.xz.asc
-1d202e767fe751db313ded8e977660667c4033770b61404448a4a17a93096eb1  php8.0_8.0.30-36+debsuryorg13.1+1.debian.tar.xz
+f6a99a5d26057ef7fd85b235b52d5dc3d55ce9bc420dc420db47c28df6de70e7  php8.0_8.0.30-37+debsuryorg13.1+1.debian.tar.xz
 EOF
 WORKDIR /tmp/sury
 RUN set -e; for file in $(awk '{print $2}' SHA256SUMS); do \
         curl --location --silent --show-error --fail -o "$file" "https://packages.sury.org/php/pool/main/p/php8.0/$(echo "$file" | sed 's/+/%2B/g')"; \
     done; \
     sha256sum --check --strict SHA256SUMS && \
-    dpkg-source --require-strong-checksums -x php8.0_8.0.30-36+debsuryorg13.1+1.dsc /tmp/php && \
+    dpkg-source --require-strong-checksums -x php8.0_8.0.30-37+debsuryorg13.1+1.dsc /tmp/php && \
     awk 'NF && $1 !~ /^#/ {print $1}' /tmp/php/debian/patches/series | cmp - /tmp/php/.pc/applied-patches
 
 FROM --platform=${DOCKER_PLATFORM} public.ecr.aws/lambda/provided:al2023-${CPU_ARCHITECTURE} as build-environment

@@ -15,17 +15,17 @@ ARG DOCKER_PLATFORM
 FROM --platform=${DOCKER_PLATFORM} debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 as php-source
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl dpkg-dev xz-utils
 COPY <<EOF /tmp/sury/SHA256SUMS
-7c5e0d543d39d04cea921d37505b8bf4876d08e9bd79b21a7daf40887ad3cb64  php7.3_7.3.33-46+debsuryorg13.1+1.dsc
+a44d5955fa1f6c1203709831580e6ec1d73e07b72f1a8c306eed35e56a9c1375  php7.3_7.3.33-47+debsuryorg13.1+1.dsc
 166eaccde933381da9516a2b70ad0f447d7cec4b603d07b9a916032b215b90cc  php7.3_7.3.33.orig.tar.xz
 3d15cc09b4c35343ad15fd80b681f126a8efec8efde757e21c04fd54a56ba8d4  php7.3_7.3.33.orig.tar.xz.asc
-7778cbbeb4e5aaebe5ce96f611b3d460d93df5ee613acb6cada52e90311e00d3  php7.3_7.3.33-46+debsuryorg13.1+1.debian.tar.xz
+fdfa3d13b06bb97a1057a4f12fd036c0570a09c2357b7c4f52db0609706c7022  php7.3_7.3.33-47+debsuryorg13.1+1.debian.tar.xz
 EOF
 WORKDIR /tmp/sury
 RUN set -e; for file in $(awk '{print $2}' SHA256SUMS); do \
         curl --location --silent --show-error --fail -o "$file" "https://packages.sury.org/php/pool/main/p/php7.3/$(echo "$file" | sed 's/+/%2B/g')"; \
     done; \
     sha256sum --check --strict SHA256SUMS && \
-    dpkg-source --require-strong-checksums -x php7.3_7.3.33-46+debsuryorg13.1+1.dsc /tmp/php && \
+    dpkg-source --require-strong-checksums -x php7.3_7.3.33-47+debsuryorg13.1+1.dsc /tmp/php && \
     awk 'NF && $1 !~ /^#/ {print $1}' /tmp/php/debian/patches/series | cmp - /tmp/php/.pc/applied-patches
 
 FROM --platform=${DOCKER_PLATFORM} public.ecr.aws/lambda/provided:al2023-${CPU_ARCHITECTURE} as build-environment
